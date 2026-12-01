@@ -1,0 +1,25 @@
+# Секрети та конфігурація з паролями до БД
+.streamlit/secrets.toml
+secrets.toml
+.env
+.env.*
+
+# Віртуальні оточення
+.venv/
+venv/
+env/
+ENV/
+
+# Кеш та скомпільовані файли Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Редактор та ОС
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

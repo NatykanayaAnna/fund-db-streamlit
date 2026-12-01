@@ -287,8 +287,7 @@ st.markdown(
 )
 
 
-@st.cache_resource
-def get_connection():
+def _create_connection():
     cfg = st.secrets["postgres"]
     return psycopg2.connect(
         host=cfg["host"],
@@ -297,19 +296,45 @@ def get_connection():
         user=cfg["user"],
         password=cfg["password"],
         sslmode=cfg.get("sslmode", "require"),
+        connect_timeout=10,
     )
 
 
-def run_df(sql: str, params=None) -> pd.DataFrame:
+@st.cache_resource
+def get_connection():
+    return _create_connection()
+
+
+def get_active_connection():
     conn = get_connection()
-    return pd.read_sql_query(sql, conn, params=params)
+    if conn.closed != 0:
+        st.cache_resource.clear()
+        conn = get_connection()
+    return conn
+
+
+def run_df(sql: str, params=None) -> pd.DataFrame:
+    try:
+        conn = get_active_connection()
+        return pd.read_sql_query(sql, conn, params=params)
+    except (psycopg2.InterfaceError, psycopg2.OperationalError):
+        st.cache_resource.clear()
+        conn = get_connection()
+        return pd.read_sql_query(sql, conn, params=params)
 
 
 def exec_sql(sql: str, params=None):
-    conn = get_connection()
-    with conn.cursor() as cur:
-        cur.execute(sql, params)
-    conn.commit()
+    try:
+        conn = get_active_connection()
+        with conn.cursor() as cur:
+            cur.execute(sql, params)
+        conn.commit()
+    except (psycopg2.InterfaceError, psycopg2.OperationalError):
+        st.cache_resource.clear()
+        conn = get_connection()
+        with conn.cursor() as cur:
+            cur.execute(sql, params)
+        conn.commit()
 
 
 for k, v in {
@@ -1078,7 +1103,7 @@ elif section == "Введення даних":
                     u_sel = st.selectbox("Відповідальний *", list(u_map.keys()))
 
                     if st.form_submit_button("Оформити відправлення"):
-                        conn = get_connection()
+                        conn = get_active_connection()
                         with conn.cursor() as cur:
                             cur.execute(
                                 "INSERT INTO shipments (created_by, shipment_date, waybill_number, status) VALUES (%s, %s, %s, 'formed') RETURNING id;",

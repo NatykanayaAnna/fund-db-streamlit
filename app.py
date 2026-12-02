@@ -36,13 +36,33 @@ st.markdown(
             color: #15221a;
         }
 
-        /* Бічне меню */
+        /* Бічне меню — жорстко зафіксоване у відкритому стані */
+        section[data-testid="stSidebar"],
         [data-testid="stSidebar"] {
             background-color: #092117 !important;
             border-right: 1px solid #133526 !important;
+            transform: none !important;
+            margin-left: 0 !important;
+            width: 280px !important;
+            min-width: 280px !important;
+            max-width: 280px !important;
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            position: relative !important;
         }
         [data-testid="stSidebar"] * {
             color: #e4efe9;
+        }
+
+        /* Ховаємо всі варіанти кнопок згортання/розгортання бічної панелі */
+        [data-testid="stSidebarCollapseButton"],
+        [data-testid="stSidebarCollapsedControl"],
+        [data-testid="collapsedControl"],
+        button[kind="header"] {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
         }
 
         /* Кнопки навігації в бічному меню */
